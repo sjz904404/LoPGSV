@@ -6,11 +6,6 @@
 # Signal extraction layer: turns raw alignment records into "leads", i.e.
 # candidate structural-variant observations carried by individual reads.
 #
-# This module was independently re-implemented for LoPanSV. The upstream
-# Sniffles2 lineage is acknowledged in the LICENSE file shipped alongside
-# this distribution; the behaviour reproduced here is documented in
-# SPEC_leadprov_rewrite.md.
-#
 # Modified distribution: LoPanSV project (low-depth pangenome SV calling)
 #
 
@@ -235,8 +230,14 @@ def read_iterindels(read_id, read, contig, config, use_clips, read_nm):
     aligned blocks that still describe one and the same event.  A group is
     only reported once its accumulated length is large enough to be called a
     structural variant rather than alignment noise.
+
+    The grouping can be switched off (``config.merge_fragments``).  In that
+    case every indel operation stands on its own: it is reported when its
+    own length reaches the reporting threshold, and dropped otherwise.  No
+    length is ever summed up across operations.
     """
     sequence_cache_limit = config.dev_seq_cache_maxlen
+    merge_fragments = getattr(config, "merge_fragments", True)
     qname = read.query_name
     mapq = read.mapping_quality
     strand = "-" if read.is_reverse else "+"
@@ -278,6 +279,14 @@ def read_iterindels(read_id, read, contig, config, use_clips, read_nm):
                            read_offset, read_offset + length, strand, mapq, read_nm,
                            "INLINE", "INS", length, seq=None)
 
+            index += 1
+            continue
+
+        if not merge_fragments:
+            # --- Fragment merging disabled -------------------------------------
+            # The operation is too short to be reported on its own.  Without
+            # merging there is nothing left to report: the operation is
+            # dropped, exactly as it would be by the reporting threshold.
             index += 1
             continue
 
@@ -753,3 +762,4 @@ class LeadProvider:
         else:
             cache_dir = self.config.dev_cache_dir
         return f"{cache_dir}/{os.path.basename(self.config.input)}_{contig}_{start}_{end}.pickle"
+
