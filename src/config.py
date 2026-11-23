@@ -263,7 +263,7 @@ def _build_parser(mode):
         _add_filtering_arguments(parser)
 
     if mode == SUBCOMMAND_RUN:
-        # --gfa 做成非必填，这样缺它时能给出"你是不是想用 lopg call"的提示，
+        # --gfa 做成非必填，这样缺它时能给出“你是不是想用 lopg call”的提示，
         # 而不是 argparse 的裸报错。
         _add_filter_stage_arguments(parser, gfa_required=False)
 
@@ -527,7 +527,8 @@ def _fill_fixed_parameters(parsed):
     return config
 
 
-# Kept for compatibility with the entry point of the original tool.
+# Kept for compatibility with the entry point.
 def from_cmdline():
     """Build the configuration from the command line."""
     return build_config()
+
