@@ -449,3 +449,4 @@ def resolve_block_groups(svtype, svcands, groups_initial, config):
             best_group.included_samples.add(candidate.sample_internal_id)
 
     return groups
+
