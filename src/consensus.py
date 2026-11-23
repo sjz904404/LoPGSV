@@ -454,3 +454,4 @@ def novel_from_reads(best_lead, other_leads, klen, skip, skip_repetitive, debug=
             consensus += reference[position]
 
     return consensus
+
