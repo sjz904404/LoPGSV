@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lopan"
+version = "1.0"
+description = "Low-depth pangenome-based structural variant caller"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+
+[project.urls]
+Homepage = "https://github.com/sjz904404/LoPGSV"
+Documentation = "https://github.com/sjz904404/LoPGSV#readme"
+
+[tool.setuptools]
+packages = ["lopan"]

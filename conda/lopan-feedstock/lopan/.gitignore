@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Runtime products
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+*.sig.fa
+*.gaf
+*.snf
+*.snf.gz
+*.bam
+*.bai
+*.cram
+*.crai
+*.gfa
+*.log

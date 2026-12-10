@@ -1,0 +1,13 @@
+# The tool sources are stored with LF line endings, so that they run on
+# Linux/macOS as they are. The system-wide core.autocrlf on Windows would
+# otherwise turn them into CRLF on checkout.
+* text=auto eol=lf
+
+# Binary files
+*.conda binary
+*.tar.bz2 binary
+*.png binary
+*.jpg binary
+*.gz binary
+*.tbi binary
+*.bai binary

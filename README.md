@@ -3,6 +3,9 @@
 **Low-depth Pangenome-based Structural Variant caller**
 A pangenome consistency SV detection system for low-depth long-read sequencing data
 
+Source code and issue tracker:
+<https://github.com/sjz904404/LoPGSV>
+
 ---
 
 ## Overview
@@ -28,7 +31,36 @@ precision, the back end does not give up recall.
 
 ## Installation
 
-### Dependencies
+### With conda (recommended)
+
+LoPanSV is available as the conda package **`lopan`**. It pulls in everything
+the tool needs at runtime — Python, `pysam`, `cyvcf2` and `minigraph` — so
+nothing has to be built by hand:
+
+```bash
+conda create -n lopan -c conda-forge -c bioconda -c shijunzhe lopan
+conda activate lopan
+```
+
+If you have the package file at hand, it can be installed directly:
+
+```bash
+conda install lopan-1.0-py_0.conda
+```
+
+Either way, the tool is available as a single command — the **command is
+`lopg`**, the **package is `lopan`**:
+
+```bash
+lopg --help
+```
+
+> The conda package is `noarch: python` — it runs on any platform for which
+> the dependencies are available (Linux, macOS).
+
+### From the source directory
+
+The dependencies have to be present:
 
 | Component | Version | Purpose |
 |---|---|---|
@@ -40,19 +72,16 @@ precision, the back end does not give up recall.
 ```bash
 pip install pysam cyvcf2
 # minigraph has to be compiled and installed separately; make sure it is in PATH
+#   conda install -c bioconda minigraph
 ```
 
-### Deployment
-
-This directory is the complete release package. **Copy the whole
-`final_edition/` directory to the server and it is ready to use** — everything
-needed at runtime is already inside, nothing has to be downloaded or built
-separately:
+Clone the repository — the tool files are in the repository root, so it is
+ready to use straight away:
 
 ```bash
-scp -r final_edition/ user@server:/path/to/
-ssh user@server
-cd /path/to/final_edition
+git clone https://github.com/sjz904404/LoPGSV.git
+cd LoPGSV
+chmod +x lopg          # only needed if the executable bit was lost in transfer
 ./lopg --help
 ```
 
@@ -60,13 +89,20 @@ cd /path/to/final_edition
 by its **full path** (or add the directory to `PATH`), for example:
 
 ```bash
-/path/to/final_edition/lopg call -i sample.bam -v calls.vcf.gz --seq-platform hifi
+/path/to/LoPGSV/lopg call -i sample.bam -v calls.vcf.gz --seq-platform hifi
+```
+
+If the executable bit is missing, run it through the interpreter instead —
+the two forms are equivalent:
+
+```bash
+python3 /path/to/LoPGSV/lopg call -i sample.bam -v calls.vcf.gz --seq-platform hifi
 ```
 
 ### Directory layout
 
 ```
-final_edition/
+LoPGSV/
 ├── lopg                          # the single entry point: parses the command line
 │
 ├── ── Front end: SV detection ─────────────────────────────
@@ -89,7 +125,7 @@ final_edition/
 ├── subpath_locator.py            #   sub-path location: finds the part of the path that covers the variant
 ├── subpath_judge.py              #   criteria: decides true or false from the graph space evidence
 │
-├── test_*.py                     # test scripts
+├── conda/                        #   the recipe and the built package (see conda/README.md)
 ├── README.md
 └── LICENSE
 ```
@@ -108,6 +144,10 @@ the supporting reads of the candidate variants back from the BAM,
 `subpath_locator` locates the part of the alignment path that covers the
 variant, and `subpath_judge` gives the verdict from the graph space evidence
 of that path.
+
+The `conda/` directory holds the packaging material — the recipe, the
+generated feedstock and the built `.conda` file. It is not needed to run the
+tool.
 
 ---
 
@@ -160,6 +200,30 @@ same BAM, the one given with `--input`.
 
 > `--bam` cannot be left out: the signature read extraction has to look the
 > read sequences up in the BAM, using `INFO/RNAMES` of the candidate VCF.
+
+**The candidate VCF must carry `INFO/RNAMES`.** Every variant record needs
+an `RNAMES` field listing the names of the reads that support it — that is
+how the tool locates the reads of a variant and fetches their sequences back
+from the BAM.
+
+A variant without `RNAMES` has no read evidence to verify, so it cannot be
+judged: it stays in the output as `UNKNOWN` instead of being called true or
+false. The run log reports how many variants were affected:
+
+```
+[signature]   Variants skipped for lack of usable reads: 1
+```
+
+The candidate set produced by `lopg call` already satisfies this. It matters
+when the candidate VCF comes from somewhere else — add the field to every
+record before running the filter:
+
+```
+##INFO=<ID=RNAMES,Number=.,Type=String,Description="Names of supporting reads">
+```
+
+The read names have to match the query names in the BAM that is given with
+`--bam`.
 
 #### `lopg` (the full pipeline)
 
